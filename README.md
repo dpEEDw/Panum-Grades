@@ -2,7 +2,7 @@
 
 > Eine Browser-Erweiterung zur Verbesserung und Optimierung der Noten-Workflows in Schulnetz.
 
-**Aktuelle Version: 3.1.4** · Chrome, Edge, Firefox · [Website](https://minatobrot.github.io/grades/)
+**Aktuelle Version: 4.0.0** · Chrome, Edge, Firefox · [Website](https://minatobrot.github.io/grades/)
 
 ---
 

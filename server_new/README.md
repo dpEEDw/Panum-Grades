@@ -107,16 +107,20 @@ Das Schema legt sich beim Start selbst an (`src/db.js`).
 CLASS_SCHOOL="school"
 CLASS_NAME="class"
 CLASS_DISPLAY_NAME="THE class"
-ICS_TOKEN="ics_token_the_classA" # Must be of length 20
 MEMBER_NAME="student"
 CODE="12345678"
 
-CODE_HASH="$(echo -n $CODE | sha256sum | sed 's/  -//')"
+ICS_TOKEN="$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=\n')"
+CODE_HASH="$(printf '%s' "$CODE" | sha256sum | cut -d' ' -f1)"
+NAME_HASH="$(openssl rand -hex 40 | sha256sum | cut -d' ' -f1)"
+TIME_NOW="$(date -u +'%Y-%m-%dT%H:%M:%S.%3NZ')"
+FUTURE_TIME="$(date -u -d '+5 minutes' +'%Y-%m-%dT%H:%M:%S.%3NZ')"
+
 sudo sqlite3 data/calendar.db "
 BEGIN TRANSACTION;
-INSERT INTO "main"."classes" ("id", "school", "name", "display", "rev", "ics_token", "created_at") VALUES ('1', '$CLASS_SCHOOL', '$CLASS_NAME', '$CLASS_DISPLAY_NAME', '1', '$ICS_TOKEN', '');
-INSERT INTO "main"."members" ("id", "class_id", "name_hash", "alias", "created_at") VALUES ('1', '1', '', '$MEMBER_NAME', '');
-INSERT INTO "main"."link_codes" ("code_hash", "member_id", "expires_at") VALUES ('$CODE_HASH', '1', 'never');
+INSERT INTO "main"."classes" ("id", "school", "name", "display", "rev", "ics_token", "created_at") VALUES ('1', '$CLASS_SCHOOL', '$CLASS_NAME', '$CLASS_DISPLAY_NAME', '1', '$ICS_TOKEN', '$TIME_NOW');
+INSERT INTO "main"."members" ("id", "class_id", "name_hash", "alias", "created_at") VALUES ('1', '1', '$NAME_HASH', '$MEMBER_NAME', '$TIME_NOW');
+INSERT INTO "main"."link_codes" ("code_hash", "member_id", "expires_at") VALUES ('$CODE_HASH', '1', '$FUTURE_TIME');
 COMMIT;
 "
 )

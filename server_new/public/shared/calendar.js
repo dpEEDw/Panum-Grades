@@ -356,6 +356,10 @@
     $('ics-link').hidden = !session;
     $('welcome').hidden = !(standalone && !session);
 
+    $('signout').hidden = !session;
+    $('force_signout').hidden = !session;
+    $('relog').hidden = !session;
+
     $('head-title').textContent = 'Klassenkalender' + (klasse ? ' ' + klasse : '');
     $('head-sub').textContent = session
       ? 'Geteilt: alle in der ' + klasse + ' sehen diese Einträge'
@@ -639,28 +643,13 @@
   }
 
 
-  $('welcome-code').addEventListener("keydown", (e) => {
-    if ($('welcome-code').value.replace(/\D/g, '').length == 4) {
-      if (e.key == "Backspace") {
-        $('welcome-code').value.replace(" ", "")
-      } else {
-        $('welcome-code').value += " "
-        $('welcome-code').value.replace("  ", " ")
-      }
-    }
+  let codeDigits = '';
+  $('welcome-code').addEventListener('input', () => {
+    const before = codeDigits;
+    codeDigits = $('welcome-code').value.replace(/\D/g, '').slice(0, 8);
+    $('welcome-code').value = codeDigits.replace(/^(\d{4})(?=\d)/, '$1 ');
+    if (codeDigits.length === 8 && before.length < 8) $('welcome-go').click();
   });
-
-  $('welcome-code').addEventListener("keyup", () => {
-    if ($('welcome-code').value.replace(/\D/g, '').length == 8) {
-      const code = $('welcome-code').value.replace(/\D/g, '');
-      redeemCode(code).then(() => {
-        if (!session) return;
-        $('welcome-code').value = '';
-        showConnection();
-        runSync();
-      });
-    }
-  })
 
   // App auf dem Home-Bildschirm: Zahlencode statt QR-Code
   $('welcome-go').addEventListener('click', () => {
